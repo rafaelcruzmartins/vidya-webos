@@ -55,7 +55,8 @@ test("configura o servidor e faz login", async ({ page }) => {
 
   await expect(page.locator("#username")).toBeFocused();
   await page.keyboard.type("rafael");
-  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("Enter"); // Enter no usuário vai para a senha
+  await expect(page.locator("#password")).toBeFocused();
   await page.keyboard.type("errada");
   await page.keyboard.press("Enter");
   await expect(page.getByRole("alert")).toHaveText("Usuário ou senha inválidos.");

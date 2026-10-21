@@ -2,6 +2,7 @@ import { useState } from "preact/hooks";
 import { useApp } from "../app-context.js";
 import { api } from "../lib/api.js";
 import { session } from "../lib/session.js";
+import { focusEl } from "../lib/spatial.js";
 
 export function Login(props) {
   const app = useApp();
@@ -49,6 +50,13 @@ export function Login(props) {
           spellcheck={false}
           value={username}
           onInput={(e) => setUsername(e.currentTarget.value)}
+          onKeyDown={(e) => {
+            // Enter do teclado virtual no usuário: vai para a senha em vez de enviar
+            if (e.keyCode === 13) {
+              e.preventDefault();
+              focusEl(document.getElementById("password"));
+            }
+          }}
         />
         <label for="password">Senha</label>
         <input
