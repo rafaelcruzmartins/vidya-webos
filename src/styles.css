@@ -1,0 +1,711 @@
+/* Alvo: Chromium 79 (webOS 6). Sem gap em flexbox (só no 84), sem
+   aspect-ratio, sem inset, sem :has(). Espaçamento com margens. */
+
+:root {
+  --bg: #0f1115;
+  --bg-2: #181b22;
+  --bg-3: #232833;
+  --text: #f2f4f8;
+  --muted: #a9b1c1;
+  --accent: #1f6feb;
+  --focus: #ffd54a;
+  --ok: #3fb950;
+  --warn: #d29922;
+  --danger: #f85149;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  width: 1920px;
+  height: 1080px;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "LG Smart UI", "Museo Sans", "Roboto", "DejaVu Sans", sans-serif;
+  font-size: 28px;
+  line-height: 1.35;
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  font-weight: 700;
+}
+
+.app {
+  position: relative;
+  width: 1920px;
+  height: 1080px;
+  overflow: hidden;
+}
+
+.screen {
+  display: none;
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1920px;
+  height: 1080px;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+.screen.active {
+  display: block;
+}
+.screen::-webkit-scrollbar {
+  display: none;
+}
+
+/* ---------- foco: sempre bem visível ---------- */
+
+.focusable {
+  outline: none;
+  cursor: pointer;
+  transition: transform 0.12s ease-out, box-shadow 0.12s ease-out;
+}
+.focusable:focus {
+  box-shadow: 0 0 0 5px var(--focus), 0 10px 30px rgba(0, 0, 0, 0.6);
+  transform: scale(1.04);
+  position: relative;
+  z-index: 2;
+}
+.focusable[disabled] {
+  opacity: 0.4;
+  cursor: default;
+}
+
+/* ---------- layout básico ---------- */
+
+.page {
+  padding: 56px 96px 96px;
+}
+.page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 40px;
+}
+.page-header h1 {
+  font-size: 56px;
+}
+.brand {
+  font-size: 64px;
+  letter-spacing: 6px;
+  color: #fff;
+}
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.row > * {
+  margin-right: 24px;
+  margin-bottom: 12px;
+}
+.column {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.column > * {
+  margin-bottom: 20px;
+}
+
+.btn {
+  display: inline-block;
+  min-height: 72px;
+  padding: 14px 36px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--bg-3);
+  font-size: 30px;
+  font-weight: 600;
+}
+.btn:focus {
+  background: #fff;
+  color: #000;
+}
+.btn-primary {
+  background: var(--accent);
+}
+.btn-large {
+  font-size: 34px;
+  min-height: 84px;
+  padding: 18px 48px;
+}
+.btn.selected {
+  border-left: 8px solid var(--ok);
+}
+
+.input {
+  display: block;
+  width: 900px;
+  height: 84px;
+  padding: 0 28px;
+  border: 3px solid #3a4150;
+  border-radius: 12px;
+  background: var(--bg-2);
+  font-size: 36px;
+}
+.input:focus {
+  border-color: var(--focus);
+  transform: none;
+}
+.input-search {
+  width: 1300px;
+  margin-bottom: 32px;
+}
+
+/* ---------- formulários (configuração / login) ---------- */
+
+.form-screen {
+  padding: 120px 0 0 240px;
+}
+.form-screen h2 {
+  font-size: 44px;
+  margin: 24px 0 16px;
+}
+.form label {
+  display: block;
+  margin: 28px 0 12px;
+  color: var(--muted);
+}
+.form .btn {
+  margin-top: 36px;
+}
+.hint {
+  color: var(--muted);
+  margin: 12px 0 0;
+}
+.form-error {
+  color: var(--danger);
+  font-weight: 600;
+  margin: 24px 0 0;
+  max-width: 1200px;
+}
+.form-info {
+  color: var(--warn);
+  font-weight: 600;
+}
+
+/* ---------- status ---------- */
+
+.status {
+  padding: 200px 0;
+  text-align: center;
+  font-size: 34px;
+  color: var(--muted);
+}
+.status-error .status-title {
+  color: var(--text);
+  font-size: 44px;
+  font-weight: 700;
+}
+.status .row {
+  justify-content: center;
+  margin-top: 40px;
+}
+.spinner {
+  width: 80px;
+  height: 80px;
+  margin: 0 auto 32px;
+  border: 8px solid var(--bg-3);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.empty {
+  color: var(--muted);
+  font-size: 30px;
+}
+
+/* ---------- início ---------- */
+
+.home-header .btn {
+  margin-left: 24px;
+  margin-right: 0;
+}
+.shelf {
+  margin-bottom: 48px;
+}
+.shelf h2 {
+  font-size: 40px;
+  margin-bottom: 24px;
+}
+.hscroll {
+  display: flex;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 16px 16px 24px;
+  margin: -16px -16px 0;
+}
+.hscroll::-webkit-scrollbar {
+  display: none;
+}
+.hscroll > .card {
+  flex: 0 0 auto;
+  margin-right: 32px;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(5, 320px);
+  grid-column-gap: 26px;
+  grid-row-gap: 40px;
+}
+
+.card {
+  display: block;
+  width: 320px;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: var(--bg-2);
+  text-align: left;
+  overflow: hidden;
+}
+.card-wide {
+  width: 480px;
+}
+.card-image {
+  position: relative;
+  width: 100%;
+  height: 0;
+  padding-top: 56.25%; /* 16:9 sem aspect-ratio */
+  background: var(--bg-3);
+}
+.card-image img,
+.card-placeholder {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+}
+.card-image img {
+  object-fit: cover;
+}
+.card-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: linear-gradient(135deg, #2b3445, #1a1f2b);
+  text-align: center;
+  font-size: 32px;
+  font-weight: 700;
+}
+.card-progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 8px;
+  background: rgba(0, 0, 0, 0.5);
+}
+.card-progress div {
+  height: 100%;
+  background: var(--accent);
+}
+.card-title {
+  margin: 14px 18px 4px;
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 1.25;
+  max-height: 2.5em;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.card-subtitle {
+  padding: 0 18px 16px;
+  font-size: 24px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.card .card-title:last-child {
+  margin-bottom: 16px;
+}
+.card:focus {
+  background: #fff;
+  color: #000;
+}
+.card:focus .card-subtitle {
+  color: #333;
+}
+
+/* ---------- listas (busca) ---------- */
+
+.list-row {
+  display: flex;
+  align-items: center;
+  width: 1500px;
+  min-height: 84px;
+  margin-bottom: 14px;
+  padding: 12px 28px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--bg-2);
+  text-align: left;
+}
+.list-row:focus {
+  background: #fff;
+  color: #000;
+  transform: scale(1.02);
+}
+.badge {
+  flex: 0 0 auto;
+  min-width: 110px;
+  margin-right: 24px;
+  padding: 4px 14px;
+  border-radius: 8px;
+  background: var(--bg-3);
+  color: var(--text);
+  font-size: 24px;
+  text-align: center;
+}
+.list-title {
+  flex: 1 1 auto;
+  font-weight: 600;
+}
+.list-detail {
+  margin-left: 24px;
+  color: var(--muted);
+  font-size: 26px;
+}
+.list-row:focus .list-detail {
+  color: #333;
+}
+
+/* ---------- curso ---------- */
+
+.course-header {
+  margin-bottom: 48px;
+  max-width: 1500px;
+}
+.course-header h1 {
+  font-size: 60px;
+  line-height: 1.15;
+}
+.course-meta {
+  color: var(--muted);
+  margin: 12px 0 0;
+}
+.course-description {
+  max-width: 1400px;
+  margin: 20px 0 0;
+  font-size: 28px;
+  color: #d6dbe5;
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  white-space: pre-line;
+}
+.course-header .btn {
+  margin-top: 36px;
+  max-width: 1500px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.group-header {
+  margin: 48px 0 20px;
+  padding-bottom: 8px;
+  font-size: 40px;
+  color: var(--accent);
+  border-bottom: 3px solid var(--bg-3);
+  max-width: 1600px;
+}
+.section {
+  margin-bottom: 36px;
+}
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  max-width: 1600px;
+  margin-bottom: 16px;
+  font-size: 34px;
+}
+.section-duration {
+  color: var(--muted);
+  font-weight: 400;
+  font-size: 28px;
+}
+.lecture-row {
+  display: flex;
+  align-items: center;
+  width: 1600px;
+  min-height: 80px;
+  margin-bottom: 10px;
+  padding: 10px 28px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--bg-2);
+  text-align: left;
+}
+.lecture-row:focus {
+  background: #fff;
+  color: #000;
+  transform: scale(1.015);
+}
+.lecture-icon {
+  flex: 0 0 auto;
+  width: 34px;
+  height: 34px;
+  margin-right: 24px;
+  border-radius: 50%;
+  border: 4px solid var(--muted);
+}
+.icon-done {
+  border-color: var(--ok);
+  background: var(--ok);
+}
+.icon-partial {
+  border-color: var(--warn);
+  background: linear-gradient(90deg, var(--warn) 50%, transparent 50%);
+}
+.icon-file {
+  border-radius: 6px;
+  border-style: dashed;
+}
+.lecture-name {
+  flex: 1 1 auto;
+  font-size: 30px;
+}
+.lecture-status {
+  margin-left: 24px;
+  font-size: 24px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.lecture-done .lecture-status {
+  color: var(--ok);
+}
+.lecture-partial .lecture-status {
+  color: var(--warn);
+}
+.lecture-duration {
+  flex: 0 0 auto;
+  width: 130px;
+  text-align: right;
+  font-size: 26px;
+  color: var(--muted);
+}
+.lecture-unavailable .lecture-name {
+  color: var(--muted);
+}
+.lecture-row:focus .lecture-status,
+.lecture-row:focus .lecture-duration,
+.lecture-row:focus .lecture-name {
+  color: #222;
+}
+
+/* ---------- configurações ---------- */
+
+.info {
+  display: grid;
+  grid-template-columns: 300px 1fr;
+  grid-row-gap: 16px;
+  margin: 0 0 56px;
+}
+.info dt {
+  color: var(--muted);
+}
+.info dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+/* ---------- diálogos ---------- */
+
+.dialog-backdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 1920px;
+  height: 1080px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.75);
+  z-index: 50;
+}
+.dialog {
+  min-width: 900px;
+  max-width: 1400px;
+  padding: 56px 64px 44px;
+  border-radius: 20px;
+  background: var(--bg-2);
+  box-shadow: 0 20px 80px rgba(0, 0, 0, 0.7);
+}
+.dialog h2 {
+  font-size: 44px;
+  margin-bottom: 16px;
+}
+.dialog-message {
+  font-size: 32px;
+  margin: 0 0 32px;
+}
+.dialog-hint {
+  color: var(--muted);
+  font-size: 26px;
+  margin: 0 0 24px;
+}
+.dialog-error h2 {
+  color: var(--danger);
+}
+.countdown {
+  font-size: 30px;
+  color: var(--muted);
+  margin: 0 0 24px;
+}
+
+/* ---------- player ---------- */
+
+.screen-player {
+  overflow: hidden;
+  background: #000;
+}
+.player {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1920px;
+  height: 1080px;
+  background: #000;
+}
+.player-video {
+  width: 1920px;
+  height: 1080px;
+  object-fit: contain;
+  background: #000;
+}
+.player-video::cue {
+  font-size: 44px;
+  line-height: 1.3;
+  background: rgba(0, 0, 0, 0.7);
+}
+.player-osd {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1920px;
+  height: 1080px;
+  opacity: 0;
+  transition: opacity 0.3s;
+  pointer-events: none;
+}
+.player-osd.visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+.osd-top {
+  padding: 48px 96px 120px;
+  background: linear-gradient(rgba(0, 0, 0, 0.85), transparent);
+}
+.osd-section {
+  color: var(--muted);
+  font-size: 28px;
+}
+.osd-title {
+  font-size: 46px;
+  font-weight: 700;
+}
+.osd-bottom {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 120px 96px 56px;
+  background: linear-gradient(transparent, rgba(0, 0, 0, 0.9));
+}
+.osd-bar {
+  position: relative;
+  height: 12px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.25);
+}
+.osd-bar-fill {
+  height: 100%;
+  border-radius: 6px;
+  background: var(--accent);
+}
+.osd-bar-knob {
+  position: absolute;
+  top: -10px;
+  width: 32px;
+  height: 32px;
+  margin-left: -16px;
+  border-radius: 50%;
+  background: #fff;
+}
+.osd-times {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 20px;
+  font-size: 32px;
+  font-weight: 600;
+}
+/* ícones em CSS: as fontes da TV podem não ter ▶ e ⏸ */
+.icon-play,
+.icon-pause {
+  display: inline-block;
+  vertical-align: middle;
+  margin: -6px 18px 0 0;
+}
+.icon-play {
+  border-style: solid;
+  border-width: 14px 0 14px 24px;
+  border-color: transparent transparent transparent #fff;
+}
+.icon-pause {
+  width: 22px;
+  height: 28px;
+  border-left: 8px solid #fff;
+  border-right: 8px solid #fff;
+}
+.osd-hint {
+  color: var(--muted);
+  font-size: 24px;
+  font-weight: 400;
+}
+.player-panel {
+  margin-top: 28px;
+}
+
+/* ---------- toast ---------- */
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 64px;
+  transform: translateX(-50%);
+  max-width: 1400px;
+  padding: 20px 40px;
+  border-radius: 12px;
+  background: #fff;
+  color: #000;
+  font-size: 30px;
+  font-weight: 600;
+  z-index: 100;
+}
