@@ -1,0 +1,16 @@
+# Renovação automática do Developer Mode da TV LG.
+#   cp .env.example .env   # e preencha DEVMODE_TOKEN
+#   docker compose up -d --build
+#   docker compose logs -f
+services:
+  devmode-renew:
+    build: .
+    container_name: lg-devmode-renew
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      TZ: ${TZ:-America/Sao_Paulo}
+    # Opcional: reler o token direto da TV via SSH (TV_HOST no .env).
+    # A chave é a mesma que o ares-setup-device usa (~/.ssh/<nome-da-tv>_webos).
+    # volumes:
+    #   - ~/.ssh/tv_webos:/ssh/tv_webos:ro
