@@ -1,0 +1,12 @@
+1
+00:00:00,500 --> 00:00:04,000
+Hello! This is the English subtitle.
+
+2
+00:00:04,500 --> 00:00:08,000
+It comes from an .srt file,
+converted to WebVTT by the server.
+
+3
+00:00:08,500 --> 00:00:11,500
+End of test subtitle.
