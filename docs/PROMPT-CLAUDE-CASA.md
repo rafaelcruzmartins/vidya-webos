@@ -22,7 +22,7 @@ Dados:
 - A senha está na variável de ambiente VIDYA_PASS. Não me peça a senha e nunca a imprima.
 
 1. Preparação
-   git clone -b claude/amazing-bell-7uxt71 https://github.com/rafaelcruzmartins/vidya-webos.git
+   git clone https://github.com/rafaelcruzmartins/vidya-webos.git
    cd vidya-webos && npm ci
    Leia README.md, docs/CHECKLIST-CASA.md e docs/SERVIDOR.md.
    Exporte: TV_IP=<IP-DA-TV> VIDYA_URL=<http://IP-DO-SERVIDOR:31415> VIDYA_USER=<USUARIO>
@@ -67,7 +67,7 @@ Regras
 - Não altere o repositório do servidor (rafaelcruzmartins/vidya) nem os arquivos de vídeo.
 - Nunca imprima nem faça commit de senha ou token.
 - Nada destrutivo na TV ou no servidor sem me perguntar.
-- Se achar um bug no app, corrija no branch claude/amazing-bell-7uxt71, rode `npm test` e `npm run package`,
+- Se achar um bug no app, corrija na main, rode `npm test` e `npm run package`,
   reinstale com `tools/tv-test.sh install`, repita o teste e faça commit. Pergunte antes de dar push.
 
 Entrega
