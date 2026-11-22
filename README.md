@@ -11,6 +11,7 @@ Outras telas estão em [`docs/screenshots/`](docs/screenshots/). Elas são gerad
 
 - **Pronto para instalar:** [`dist/com.rafael.vidya_0.1.0_all.ipk`](dist/)
 - **O que fazer com a TV e o servidor:** [`docs/CHECKLIST-CASA.md`](docs/CHECKLIST-CASA.md)
+- **Prompt para um Claude Code na rede da TV fazer os testes:** [`docs/PROMPT-CLAUDE-CASA.md`](docs/PROMPT-CLAUDE-CASA.md)
 - **Sugestões para o servidor:** [`docs/SERVIDOR.md`](docs/SERVIDOR.md)
 
 ## Funcionalidades
@@ -183,6 +184,9 @@ Para instalar, abrir e depurar na TV, siga o [checklist](docs/CHECKLIST-CASA.md)
 - `tools/fix-media.sh [--apply] <pasta|arquivo>...` cria `<nome>.tv.mp4` ao lado dos arquivos
   sinalizados. Copia o que já é compatível, converte o áudio para AAC e recodifica o vídeo só quando
   precisa. **Só simula por padrão** e nunca sobrescreve nem apaga.
+- `tools/tv-test.sh` reúne atalhos para a TV e o servidor reais: `check`, `setup`, `key`, `install`,
+  `api` (contrato do servidor, só leitura, em `tools/api-check.mjs`), `smoke` e `probe` (controlam o
+  app na TV pelo DevTools remoto, em `tools/tv-drive.mjs`), `mock` e `token`.
 - `tools/devmode-renew/` é um container que renova a sessão do Developer Mode a cada 24 h. Veja o
   [README](tools/devmode-renew/README.md).
 

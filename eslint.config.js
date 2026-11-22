@@ -23,7 +23,7 @@ export default [
     },
   },
   {
-    files: ["mock-server/**/*.js", "scripts/**/*.mjs", "test/**/*.js", "*.config.js", "tools/**/*.js"],
+    files: ["mock-server/**/*.js", "scripts/**/*.mjs", "test/**/*.js", "*.config.js", "tools/**/*.{js,mjs}"],
     languageOptions: { ecmaVersion: 2022, sourceType: "module", globals: { ...globals.node, ...globals.browser } },
   },
 ];

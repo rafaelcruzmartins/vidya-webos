@@ -4,3 +4,6 @@ test-results/
 playwright-report/
 *.log
 .env
+tv-results/
+media-audit-*/
+relatorio-midia/

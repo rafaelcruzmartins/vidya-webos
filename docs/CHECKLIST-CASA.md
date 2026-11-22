@@ -1,6 +1,7 @@
 # Checklist para fazer em casa (TV + servidor)
 
 Tudo o que dependia da sua rede ficou para cá. Siga na ordem e marque os itens.
+Se quiser delegar a um Claude Code rodando na rede da TV, use o [prompt pronto](PROMPT-CLAUDE-CASA.md).
 Comandos `ares-*` rodam no PC. `tv` é o nome que você vai dar à TV no passo 2.
 
 ## 1. Modo Desenvolvedor na TV
