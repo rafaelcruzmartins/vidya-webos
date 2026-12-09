@@ -32,5 +32,11 @@ cover() { # arquivo cor texto
 }
 cover redes.png '0x1f6feb' 'Redes'
 cover foto.png '0x8250df' 'Fotografia'
+# Desde o VIDYA 1.5.0 a capa é .avif. Curso A: só o .avif (na TV, que não abre
+# AVIF, aparece o nome). Curso B: anuncia .avif, mas só existe o .webp, que o
+# app tenta antes.
+ffmpeg -loglevel error -y -i assets/redes.png -c:v libaom-av1 -still-picture 1 assets/redes.avif
+ffmpeg -loglevel error -y -i assets/foto.png -c:v libwebp assets/foto.webp
+rm assets/redes.png assets/foto.png
 echo "mídia gerada em $(pwd)"
 du -sh h264 vp9 broken.avi assets

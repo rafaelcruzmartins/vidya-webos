@@ -10,8 +10,22 @@ export const USERS = [
     password: "senha123",
     role: "admin",
     deflang: "pt",
-    featuredCourse: "c0000000-0000-4000-8000-00000000000a",
   },
+  // Senha vazia: permitida desde o VIDYA 1.5.0.
+  {
+    id: "00000000-0000-4000-8000-000000000002",
+    username: "visita",
+    password: "",
+    role: "user",
+    deflang: null,
+  },
+];
+
+// Inscrições iniciais (modelo Enrollment, 1.5.0), da mais antiga para a mais
+// recente. "Meus cursos" mostra da mais recente para a mais antiga.
+export const ENROLLMENTS = [
+  { UserId: "00000000-0000-4000-8000-000000000001", CourseId: "c0000000-0000-4000-8000-00000000000b" },
+  { UserId: "00000000-0000-4000-8000-000000000001", CourseId: "c0000000-0000-4000-8000-00000000000a" },
 ];
 
 // Arquivos de legenda (PathFile). pathId -> arquivo em media/subs.
@@ -62,7 +76,8 @@ export const COURSES = [
     originalName: "Fundamentos de Redes [2023]",
     description:
       "Do modelo OSI ao roteamento: um curso introdutório para entender como os dados viajam pela rede.",
-    photo: "/assets/redes.png",
+    photo: "/assets/redes.avif",
+    instructors: [{ id: "i0000000-0000-4000-8000-000000000001", name: "Ana Souza" }],
     createdAt: "2026-01-10T10:00:00.000Z",
     sections: [
       {
@@ -99,7 +114,8 @@ export const COURSES = [
     cleanedName: "Fotografia Noturna",
     originalName: "Fotografia Noturna",
     description: "Curso com módulos (três níveis de pasta): cada módulo agrupa seções.",
-    photo: "/assets/foto.png",
+    photo: "/assets/foto.avif",
+    instructors: [{ id: "i0000000-0000-4000-8000-000000000002", name: "Bruno Lima" }],
     createdAt: "2026-02-01T10:00:00.000Z",
     sections: [
       {
@@ -143,6 +159,7 @@ export const COURSES = [
     originalName: "Curso Sem Capa",
     description: null,
     photo: null,
+    instructors: [],
     createdAt: "2026-03-01T10:00:00.000Z",
     sections: [
       {

@@ -19,7 +19,7 @@ import crypto from "crypto";
 import fs, { promises as fsp } from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
-import { USERS, COURSES, PATH_FILES } from "./data.js";
+import { USERS, COURSES, PATH_FILES, ENROLLMENTS } from "./data.js";
 
 const DIR = path.dirname(fileURLToPath(import.meta.url));
 const MEDIA = path.join(DIR, "media");
@@ -33,8 +33,15 @@ let jwtSecret = crypto.randomBytes(16).toString("hex");
 const state = {
   lectureProgress: new Map(), // `${UserId}:${LectureId}`
   courseProgress: new Map(), // `${UserId}:${CourseId}`
+  enrollments: [], // { UserId, CourseId }, da mais antiga para a mais recente
   log: [],
 };
+const resetEnrollments = () => {
+  state.enrollments = ENROLLMENTS.map((e) => ({ ...e }));
+};
+resetEnrollments();
+const isEnrolled = (userId, courseId) =>
+  state.enrollments.some((e) => e.UserId === userId && e.CourseId === courseId);
 
 const findLecture = (id) => {
   for (const c of COURSES)
@@ -125,23 +132,38 @@ app.get("/api/auth/user", isAuthenticated, (req, res) => {
 
 // ----- /api/course -----
 
-const courseRow = (c) => ({
-  id: c.id,
-  originalName: c.originalName,
-  cleanedName: c.cleanedName,
-  directory: `/cursos/${c.originalName}`,
-  description: c.description,
-  photo: c.photo,
-  duration: c.duration,
-  sourceId: null,
-  createdAt: c.createdAt,
-  updatedAt: c.createdAt,
-  CourseFolderId: null,
-  CategoryId: null,
+// Formato de backend/utils/resumoCursos.js (1.5.0): o que o cartão mostra.
+const courseSummary = (c, userId) => {
+  const cp = state.courseProgress.get(`${userId}:${c.id}`);
+  return {
+    id: c.id,
+    cleanedName: c.cleanedName,
+    photo: c.photo,
+    duration: c.duration,
+    createdAt: c.createdAt,
+    instructors: c.instructors.map((i) => ({ id: i.id, name: i.name })),
+    sectionCount: c.sections.length,
+    lectureCount: c.sections.reduce((t, s) => t + s.lectures.length, 0),
+    progress: (cp && cp.progress) || 0,
+    enrolled: isEnrolled(userId, c.id),
+  };
+};
+
+// Catálogo ("Explorar cursos"), em ordem alfabética.
+app.get("/api/course", isAuthenticated, (req, res) => {
+  const ordenados = [...COURSES].sort((a, b) => a.cleanedName.localeCompare(b.cleanedName));
+  res.status(200).json(ordenados.map((c) => courseSummary(c, req.user.id)));
 });
 
-app.get("/api/course", isAuthenticated, (req, res) => {
-  res.status(200).json(COURSES.map(courseRow));
+app.put("/api/course/enrollment", isAuthenticated, (req, res) => {
+  record(req);
+  const { courseId, enrolled } = req.body || {};
+  if (!courseId) return res.status(400).json({ error: "courseId é obrigatório" });
+  if (!COURSES.some((c) => c.id === courseId)) return res.status(404).json({ error: "Course not found" });
+  const userId = req.user.id;
+  state.enrollments = state.enrollments.filter((e) => !(e.UserId === userId && e.CourseId === courseId));
+  if (enrolled) state.enrollments.push({ UserId: userId, CourseId: courseId });
+  res.json({ courseId, enrolled: Boolean(enrolled) });
 });
 
 const courseProgressRows = (userId, courseId) => {
@@ -181,6 +203,45 @@ app.post("/api/course/player", isAuthenticated, (req, res) => {
     courseprogresses: courseProgressRows(userId, c.id),
   };
   res.json([course || null, { deflang: req.user.deflang }]);
+});
+
+// Página do curso (getCourseData em backend/routes/course.js).
+app.post("/api/course/individual", isAuthenticated, (req, res) => {
+  const { CourseId } = req.body || {};
+  const c = COURSES.find((x) => x.id === CourseId);
+  const userId = req.user.id;
+  res.json({
+    course: c
+      ? {
+          id: c.id,
+          cleanedName: c.cleanedName,
+          description: c.description,
+          photo: c.photo,
+          duration: c.duration,
+          instructors: c.instructors,
+          sections: c.sections.map((s) => ({
+            id: s.id,
+            cleanedName: s.cleanedName,
+            order: s.order,
+            duration: s.duration,
+            groupName: s.groupName,
+            lectures: s.lectures.map((l) => ({
+              id: l.id,
+              type: l.type,
+              order: l.order,
+              cleanedName: l.cleanedName,
+              duration: l.duration,
+              content: l.content,
+            })),
+          })),
+          courseprogresses: courseProgressRows(userId, c.id),
+        }
+      : {},
+    categories: [],
+    instructors: [],
+    enrolled: Boolean(c) && isEnrolled(userId, c.id),
+    role: req.user.role,
+  });
 });
 
 // Igual ao servidor: aceita ?token= (a tag <video> não manda cabeçalho),
@@ -243,7 +304,7 @@ app.get("/api/course/subtitle/:subtitleId", async (req, res) => {
 });
 
 const record = (req) => {
-  state.log.push({ at: Date.now(), path: req.path, body: req.body });
+  state.log.push({ at: Date.now(), method: req.method, path: req.path, body: req.body });
 };
 
 const lpKey = (userId, lectureId) => `${userId}:${lectureId}`;
@@ -328,35 +389,23 @@ app.get("/api/home", isAuthenticated, (req, res) => {
     })
     .filter((item) => item.course);
 
-  const featured = COURSES.find((c) => c.id === req.user.featuredCourse);
-  const latestCourse = [...COURSES]
-    .sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1))
-    .slice(0, 10)
-    .map((c) => {
-      const cp = state.courseProgress.get(`${userId}:${c.id}`);
-      return {
-        id: c.id,
-        cleanedName: c.cleanedName,
-        photo: c.photo,
-        createdAt: c.createdAt,
-        duration: c.duration,
-        instructors: [],
-        sectionCount: c.sections.length,
-        lectureCount: c.sections.reduce((t, s) => t + s.lectures.length, 0),
-        progress: (cp && cp.progress) || 0,
-      };
-    });
+  // "Meus cursos": só os inscritos, do mais recente para o mais antigo.
+  const inscritos = state.enrollments
+    .filter((e) => e.UserId === userId)
+    .map((e) => e.CourseId)
+    .reverse();
+  const myCourses = inscritos
+    .map((id) => COURSES.find((c) => c.id === id))
+    .filter(Boolean)
+    .map((c) => courseSummary(c, userId));
 
   res.json({
-    continueWatching,
+    continueWatching: continueWatching.filter((item) => inscritos.includes(item.course.id)),
     categoryWatchTime: {},
-    featuredCourse: featured
-      ? { id: featured.id, cleanedName: featured.cleanedName, photo: featured.photo, instructors: [] }
-      : null,
-    latestCourse,
+    myCourses,
     stats: {
-      courseCount: latestCourse.length,
-      lectureCount: latestCourse.reduce((t, c) => t + c.lectureCount, 0),
+      courseCount: myCourses.length,
+      lectureCount: myCourses.reduce((t, c) => t + c.lectureCount, 0),
       streak: 0,
     },
   });
@@ -395,12 +444,14 @@ app.get("/__mock/state", (req, res) =>
   res.json({
     lectureProgress: Object.fromEntries(state.lectureProgress),
     courseProgress: Object.fromEntries(state.courseProgress),
+    enrollments: state.enrollments,
     deflang: USERS[0].deflang,
   }),
 );
 app.post("/__mock/reset", (req, res) => {
   state.lectureProgress.clear();
   state.courseProgress.clear();
+  resetEnrollments();
   state.log.length = 0;
   USERS[0].deflang = "pt";
   res.json({ ok: true });
@@ -412,5 +463,5 @@ app.post("/__mock/expire-tokens", (req, res) => {
 });
 
 app.listen(PORT, "0.0.0.0", () => {
-  console.log(`VIDYA mock em http://0.0.0.0:${PORT} (vídeo: ${CODEC}). Login: rafael / senha123`);
+  console.log(`VIDYA mock em http://0.0.0.0:${PORT} (vídeo: ${CODEC}). Login: rafael / senha123 (ou visita, senha vazia)`);
 });
