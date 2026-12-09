@@ -213,9 +213,11 @@ async function smoke(cdp) {
     step("está no início", false, "faça login no app antes do smoke (tela atual: " + s.screen + ")");
     return steps;
   }
-  // volta para o 1º cartão da grade
+  // vai para o 1º cartão (Meus cursos ou, sem inscrição, Explorar cursos)
   await cdp.eval(() => {
-    const c = document.querySelector('.screen.active [data-testid="course-card"]');
+    const c = document.querySelector(
+      '.screen.active [data-testid="my-course-card"], .screen.active [data-testid="course-card"]',
+    );
     if (c) c.focus();
   });
   await press(cdp, "Enter");

@@ -9,8 +9,9 @@
 const base = (process.env.VIDYA_URL || "").replace(/\/+$/, "");
 const user = process.env.VIDYA_USER;
 const pass = process.env.VIDYA_PASS;
-if (!base || !user || !pass) {
-  console.error("defina VIDYA_URL, VIDYA_USER e VIDYA_PASS");
+// Senha vazia vale (VIDYA 1.5.0): VIDYA_PASS= sem nada depois do igual.
+if (!base || !user || pass === undefined) {
+  console.error("defina VIDYA_URL, VIDYA_USER e VIDYA_PASS (pode ser vazia: VIDYA_PASS=)");
   process.exit(2);
 }
 
@@ -60,10 +61,23 @@ try {
   if (withPhoto) {
     const img = await get(withPhoto.photo);
     ok("capa em /assets é pública", img.status === 200, `${withPhoto.photo} -> ${img.status} ${img.headers.get("content-type")}`);
+    await img.body?.cancel();
   }
+  const avif = (courses || []).filter((c) => /\.avif$/i.test(c.photo || "")).length;
+  if (avif)
+    console.log(`      ${avif} capa(s) em AVIF: o Chromium 79 da TV não decodifica AVIF, o cartão mostra o nome do curso (veja docs/SERVIDOR.md)`);
+  const v15 = (courses || []).length > 0 && typeof courses[0].enrolled === "boolean";
+  console.log(`      servidor ${v15 ? "1.5.0 ou mais novo (tem inscrição)" : "anterior à 1.5.0 (sem inscrição)"}`);
+  if (v15) ok("catálogo com sectionCount, lectureCount e instructors[]", "sectionCount" in courses[0] && "lectureCount" in courses[0] && Array.isArray(courses[0].instructors));
 
   const home = await json(await get("/api/home", { headers: H }));
   ok("GET /api/home tem continueWatching[]", home && Array.isArray(home.continueWatching), home && Object.keys(home).join(","));
+  if (v15) {
+    ok("GET /api/home tem myCourses[] (Meus cursos)", home && Array.isArray(home.myCourses), home && home.myCourses && `${home.myCourses.length} inscritos`);
+    const ind = await json(await get("/api/course/individual", { method: "POST", headers: H, body: JSON.stringify({ CourseId: courses[0].id }) }));
+    ok("POST /api/course/individual tem enrolled", ind && typeof ind.enrolled === "boolean", ind && `enrolled=${ind.enrolled}`);
+    // PUT /api/course/enrollment não é testado: mudaria a inscrição da conta.
+  }
 
   const search = await json(await get("/api/search?query=a&limit=3", { headers: H }));
   ok("GET /api/search", search && Array.isArray(search.courses) && Array.isArray(search.lectures));
