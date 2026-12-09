@@ -259,17 +259,40 @@ export function Player(props) {
     return null;
   }
 
+  const activeTrackId = useRef(null);
   function applyTracks() {
     const v = videoRef.current;
     if (!v) return;
     const active = activeSubtitle();
+    activeTrackId.current = active ? "sub-" + active.pathId : null;
+    enforceTracks();
+  }
+  // Só mexe no que está diferente: sem mudança, o navegador não dispara
+  // "change" de novo (não entra em laço).
+  function enforceTracks() {
+    const v = videoRef.current;
+    if (!v) return;
     for (let i = 0; i < v.textTracks.length; i++) {
       const t = v.textTracks[i];
-      t.mode = active && t.id === "sub-" + active.pathId ? "showing" : "disabled";
+      const mode = t.id === activeTrackId.current ? "showing" : "disabled";
+      if (t.mode !== mode) t.mode = mode;
     }
   }
 
   useEffect(applyTracks, [subLang, trackUrls, lectureId]);
+
+  // O Chromium escolhe sozinho uma faixa no idioma do sistema logo depois que
+  // ela entra no <video>, às vezes depois do applyTracks. Reaplica a escolha.
+  useEffect(function () {
+    const list = videoRef.current && videoRef.current.textTracks;
+    if (!list || !list.addEventListener) return undefined;
+    list.addEventListener("addtrack", enforceTracks);
+    list.addEventListener("change", enforceTracks);
+    return function () {
+      list.removeEventListener("addtrack", enforceTracks);
+      list.removeEventListener("change", enforceTracks);
+    };
+  }, []);
 
   function pickSubtitle(lang) {
     preferredLang = lang;
