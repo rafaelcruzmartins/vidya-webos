@@ -1,13 +1,35 @@
 # Observações sobre o servidor VIDYA
 
 Sugestões para o fork [`rafaelcruzmartins/vidya`](https://github.com/rafaelcruzmartins/vidya).
-Nada aqui foi alterado lá. Os números de linha são do commit `c8cc0bb`.
+Nada aqui foi alterado lá. Os números de linha são da versão 1.5.0 (commit `c243eef`).
 
-O app da TV não depende de nenhuma destas mudanças. Elas só tornam o servidor mais robusto.
+O app da TV não depende de nenhuma destas mudanças. Elas só tornam o servidor mais robusto ou mostram
+mais coisa na TV.
+
+## 0. Capas em AVIF (1.5.0)
+
+Desde a 1.5.0, `aplicarCapa` em `backend/controllers/courseController.js` converte a imagem da `_curso`
+para `/assets/capa-<id>-<resumo>.avif`. O navegador da TV (webOS 6, Chromium 79) não decodifica AVIF,
+que só chegou no Chrome 85. Na TV o cartão mostra o nome do curso no lugar da capa.
+
+O app já tenta antes um `.webp` com o mesmo nome. Para as capas aparecerem na TV, basta o servidor gerar
+também esse arquivo, ao lado do `.avif`:
+
+```js
+// em aplicarCapa, depois de gerar o .avif
+await sharp(capa)
+  .rotate()
+  .resize({ width: 1280, height: 720, fit: "inside", withoutEnlargement: true })
+  .webp({ quality: 75 })
+  .toFile(destino.replace(/\.avif$/, ".webp"));
+```
+
+Na função `apagarGerada`, apague também o `.webp` correspondente. O campo `photo` continua apontando
+para o `.avif`, então o site não muda.
 
 ## 1. `Content-Type` fixo em `video/mp4` no stream
 
-`backend/routes/course.js:235` e `:244` respondem `Content-Type: video/mp4` para qualquer arquivo,
+`backend/routes/course.js:269` e `:278` respondem `Content-Type: video/mp4` para qualquer arquivo,
 inclusive `.mkv`, `.avi` e `.mov`. O Chromium do navegador costuma ignorar isso e detectar o formato
 pelo conteúdo. Já o player nativo do webOS pode confiar no MIME e recusar um MKV anunciado como MP4.
 
@@ -32,7 +54,7 @@ Para confirmar antes de mexer no servidor: toque na TV um `.mkv` e a cópia `.tv
 
 ## 2. `JWT_SECRET` fixo no código
 
-`backend/routes/auth.js:7` e `backend/middleware/owner.js:4` usam `"your-jwt-secret-key"`. Quem conhece
+`backend/routes/auth.js:17` e `backend/middleware/owner.js:4` usam `"your-jwt-secret-key"`. Quem conhece
 esse valor (está no GitHub) consegue forjar um token de qualquer usuário, inclusive do admin.
 
 - Na LAN o risco é baixo.
@@ -45,7 +67,7 @@ e basta entrar de novo. O app não depende do valor do segredo.
 
 ## 3. Legenda sem autenticação
 
-`GET /api/course/subtitle/:subtitleId` (`backend/routes/course.js:351`) não exige token. Quem tem o
+`GET /api/course/subtitle/:subtitleId` (`backend/routes/course.js:385`) não exige token. Quem tem o
 `pathId` baixa a legenda. O risco é baixo (os ids são UUIDs e o conteúdo é só legenda), então fica
 apenas anotado. Se um dia exigir autenticação, aceite também `?token=` (com `verifyQueryToken`). O app
 da TV baixa a legenda com `fetch`, então dá para mandar o cabeçalho `Authorization` sem mudar a tag

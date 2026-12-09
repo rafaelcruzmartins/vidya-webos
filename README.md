@@ -9,7 +9,7 @@ Cliente de TV para o [VIDYA Media Server](https://github.com/rafaelcruzmartins/v
 
 Outras telas estão em [`docs/screenshots/`](docs/screenshots/). Elas são geradas pelos testes E2E.
 
-- **Pronto para instalar:** [`dist/com.rafael.vidya_0.1.0_all.ipk`](dist/)
+- **Pronto para instalar:** [`dist/com.rafael.vidya_0.2.0_all.ipk`](dist/)
 - **O que fazer com a TV e o servidor:** [`docs/CHECKLIST-CASA.md`](docs/CHECKLIST-CASA.md)
 - **Prompt para um Claude Code na rede da TV fazer os testes:** [`docs/PROMPT-CLAUDE-CASA.md`](docs/PROMPT-CLAUDE-CASA.md)
 - **Sugestões para o servidor:** [`docs/SERVIDOR.md`](docs/SERVIDOR.md)
@@ -18,11 +18,16 @@ Outras telas estão em [`docs/screenshots/`](docs/screenshots/). Elas são gerad
 
 - Primeira execução: endereço do servidor (`192.168.1.50:31415` vira `http://192.168.1.50:31415`; sem
   porta, usa 31415), validado em `GET /isFirstStartUp`.
-- Login com usuário e senha. O JWT (7 dias) fica no `localStorage` e é validado em `GET /api/auth/user`
+- Login com usuário e senha (vazia é aceita, como no VIDYA 1.5.0). O JWT (7 dias) fica no `localStorage` e é validado em `GET /api/auth/user`
   ao abrir o app. Qualquer 401 leva de volta ao login.
-- Início com "Continuar assistindo" (`/api/home`) e a grade de todos os cursos (`/api/course`). Cursos sem
-  capa mostram o nome no cartão.
-- Busca (`/api/search`) por curso, seção ou aula.
+- Início com "Continuar assistindo" e "Meus cursos" (`/api/home`, só cursos inscritos) e "Explorar
+  cursos" (o resto do catálogo, `/api/course`). O cartão mostra autor, módulos e aulas. Com servidor
+  anterior à 1.5.0 (sem `myCourses`), aparece a grade "Todos os cursos" como antes.
+- Inscrição na página do curso: "Inscrever-se" e "Sair do curso" (`PUT /api/course/enrollment`), com as
+  mesmas mensagens do navegador. Sair não apaga o progresso.
+- Capas: desde a 1.5.0 o servidor gera `.avif`, que o Chromium 79 da TV não abre. O app tenta antes um
+  `.webp` de mesmo nome e, sem ele, mostra o nome do curso no cartão (veja `docs/SERVIDOR.md`).
+- Busca (`/api/search`) por curso, módulo ou aula.
 - Curso com módulos (`groupName`), seções e aulas com duração e estado (concluída, em andamento com %,
   não iniciada). Aulas que não são vídeo aparecem como "não disponível na TV".
 - Player em tela cheia:
@@ -96,6 +101,10 @@ Tudo foi conferido no código do servidor (`backend/routes`, `backend/middleware
 margem para dúvida, o app ficou com a leitura defensiva:
 
 - `/api/home` falhar não impede o início: a grade de cursos aparece sem o "Continuar assistindo".
+- A inscrição vem de `POST /api/course/individual` (`enrolled`). Se essa rota falhar ou não tiver o
+  campo (servidor antigo), o botão de inscrição não aparece e o resto da página funciona.
+- Como no navegador, assistir um curso não inscreve nele, e o "Continuar assistindo" do servidor só
+  lista cursos inscritos.
   Itens sem `course` são ignorados.
 - O "Continuar" do curso usa `courseprogresses[0].LectureId`. Se essa aula já foi concluída, vai
   para a próxima de vídeo. Sem histórico, vai para a primeira aula de vídeo.
@@ -117,7 +126,7 @@ libvpx-vp9, libopus e drawtext. A mídia gerada já está no repositório.
 
 ```bash
 npm ci
-npm run mock          # mock em http://localhost:31415 (login rafael / senha123)
+npm run mock          # mock em http://localhost:31415 (login rafael / senha123, ou visita com senha vazia)
 npm run dev           # app em http://localhost:5173 -> servidor "localhost:31415"
 ```
 
@@ -133,11 +142,13 @@ npm test              # lint + unitários + build/check + E2E
 npm run test:unit     # node:test: watchtime, ordem/próxima aula, retomada, URL, teclas, seek
 npm run build         # vite build + scripts/check-bundle.mjs
 npm run test:e2e      # Playwright (precisa do build)
+CHROMIUM_PATH=/caminho/do/chrome npm run test:e2e   # usa um Chromium já instalado
 ```
 
 Os testes E2E (`test/e2e/app.spec.js`) abrem o **build de produção via `file://`**, como a TV, em
 1920×1080, e usam só o teclado. O mock sobe sozinho na porta 31499 com vídeos VP9/Opus. Eles cobrem:
-configuração do servidor, login (inclusive erro), grade, curso com módulos, aula PDF, reprodução,
+configuração do servidor, login (inclusive erro e senha vazia), Meus cursos e Explorar, inscrição e saída
+do curso, capa .avif com .webp, curso com módulos, aula PDF, reprodução,
 `watchtime` com a posição correta e envio final ao sair, legenda padrão e troca (inclusive `.srt`
 convertido), retomada e "Do início", fim da aula com `lecturetogglecomplete` seguido de `courseprogress`,
 autoplay pulando o PDF, Próxima/Anterior, erro de formato com pulo, 401 levando ao login, busca,
@@ -163,7 +174,7 @@ para os testes: `/__mock/log`, `/__mock/state`, `/__mock/reset` e `/__mock/expir
 ## Gerar o `.ipk`
 
 ```bash
-npm run package       # build + check + ares-package -> dist/com.rafael.vidya_0.1.0_all.ipk
+npm run package       # build + check + ares-package -> dist/com.rafael.vidya_0.2.0_all.ipk
 ```
 
 O `scripts/package-ipk.mjs` abre o `.ipk` (ar + tar.gz) e confere se `appinfo.json`, `index.html`,

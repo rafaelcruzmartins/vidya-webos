@@ -39,7 +39,7 @@ Comandos `ares-*` rodam no PC. `tv` é o nome que você vai dar à TV no passo 2
 
 - [ ] No PC, dentro deste repositório:
   ```bash
-  ares-install --device tv dist/com.rafael.vidya_0.1.0_all.ipk
+  ares-install --device tv dist/com.rafael.vidya_0.2.0_all.ipk
   ares-launch  --device tv com.rafael.vidya
   ```
   Para gerar o `.ipk` de novo depois de mudar o código: `npm ci && npm run package`.
@@ -115,6 +115,9 @@ Controle comum:
       Confira no navegador do PC (player web) que a posição é a mesma.
 - [ ] Fim da aula: aparece "A seguir" com contagem de 5 s, pulando PDFs. A aula fica "Concluída" na lista.
 - [ ] "Continuar assistindo" no início leva direto à última aula.
+- [ ] Início: "Meus cursos" só com os cursos inscritos e "Explorar cursos" com o resto. Num curso de
+      Explorar, "Inscrever-se" leva o curso para Meus cursos; "Sair do curso" devolve, sem perder o progresso.
+- [ ] Capas: as `.avif` da 1.5.0 não abrem no navegador da TV; o cartão deve mostrar o nome do curso, sem ícone quebrado.
 - [ ] Botão Home do controle no meio de um vídeo: ao voltar ao app, o vídeo está pausado e a posição foi salva.
 - [ ] Teclas coloridas no início: vermelho = Buscar, azul = Configurações.
 

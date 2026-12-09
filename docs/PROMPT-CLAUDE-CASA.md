@@ -39,10 +39,10 @@ Dados:
    Configure o servidor e faça o login no app pelo DevTools, sem o controle:
    `tools/tv-test.sh drive type "<IP-DO-SERVIDOR>:31415"`, `drive keys Enter`, `drive type "$VIDYA_USER"`,
    `drive keys Enter` e, para a senha, `node tools/tv-drive.mjs --device tv type "$VIDYA_PASS" >/dev/null`
-   seguido de `drive keys Enter` (confira com `drive state`). Se preferir, peça para eu fazer pelo controle.
+   seguido de `drive keys Enter` (confira com `drive state`). Se a senha for vazia, pule o `type` e só mande o Enter. Se preferir, peça para eu fazer pelo controle.
 
 4. Testes automáticos na TV (pelo DevTools remoto, sem controle na mão)
-   - `tools/tv-test.sh smoke`: abre curso, toca, Play/Pause, menu, Voltar. Grava alguns segundos de progresso na primeira aula do primeiro curso.
+   - `tools/tv-test.sh smoke`: abre curso, toca, Play/Pause, menu, Voltar. Grava alguns segundos de progresso na primeira aula do primeiro curso de "Meus cursos" (ou de "Explorar cursos", se a conta não tiver inscrição).
    - `tools/tv-test.sh probe --limit 3`: testa o decodificador da TV em até 3 aulas de vídeo por curso e gera tv-results/probe.csv. Se fizer sentido, rode sem --limit (demora).
    - `tools/tv-test.sh drive state | keys ... | screenshot`: para investigar.
    Se algo falhar, use `ares-inspect --device tv --app com.rafael.vidya` e o DevTools para ver console e rede.
