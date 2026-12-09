@@ -406,6 +406,16 @@ h3 {
   font-size: 60px;
   line-height: 1.15;
 }
+.course-author {
+  margin: 8px 0 0;
+  font-size: 32px;
+}
+.course-actions {
+  margin-top: 36px;
+}
+.course-actions .btn-primary {
+  max-width: 1100px;
+}
 .course-meta {
   color: var(--muted);
   margin: 12px 0 0;
@@ -422,7 +432,6 @@ h3 {
   white-space: pre-line;
 }
 .course-header .btn {
-  margin-top: 36px;
   max-width: 1500px;
   white-space: nowrap;
   overflow: hidden;
@@ -708,4 +717,7 @@ h3 {
   font-size: 30px;
   font-weight: 600;
   z-index: 100;
+}
+.card-subtitle + .card-subtitle {
+  margin-top: -10px;
 }

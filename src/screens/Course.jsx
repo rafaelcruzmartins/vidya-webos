@@ -21,6 +21,10 @@ export function Course(props) {
   const [data, setData] = useState(null); // { course, deflang }
   const [error, setError] = useState(null);
   const [reload, setReload] = useState(0);
+  // Inscrição (VIDYA 1.5.0). null: servidor antigo, sem inscrição; o botão some.
+  const [enrolled, setEnrolled] = useState(null);
+  const [authors, setAuthors] = useState([]);
+  const [savingEnroll, setSavingEnroll] = useState(false);
   const wasActive = useRef(props.active);
   const autoDone = useRef(false);
   const rootRef = useRef(null);
@@ -36,6 +40,16 @@ export function Course(props) {
   useEffect(
     function () {
       let alive = true;
+      // Só para a inscrição e o autor; a página funciona sem ela.
+      api.individual(params.courseId).then(
+        function (r) {
+          if (!alive || !r) return;
+          setEnrolled(typeof r.enrolled === "boolean" ? r.enrolled : null);
+          const list = (r.course && Array.isArray(r.course.instructors) && r.course.instructors) || [];
+          setAuthors(list.map((i) => i && i.name).filter(Boolean));
+        },
+        function () {},
+      );
       api.player(params.courseId).then(
         function (r) {
           if (!alive) return;
@@ -61,6 +75,26 @@ export function Course(props) {
     },
     [params.courseId, reload],
   );
+
+  // Mesmas mensagens da página do curso no navegador.
+  function toggleEnroll() {
+    if (savingEnroll) return;
+    const value = !enrolled;
+    setSavingEnroll(true);
+    api.enrollment(params.courseId, value).then(
+      function () {
+        setEnrolled(value);
+        setSavingEnroll(false);
+        app.toast(
+          value ? "Inscrição feita: o curso está em Meus cursos" : "Você saiu do curso. O progresso fica guardado",
+        );
+      },
+      function (e) {
+        setSavingEnroll(false);
+        if (e.status !== 401) app.toast("Não foi possível atualizar a inscrição");
+      },
+    );
+  }
 
   function play(lecture, askResume) {
     if (!isVideo(lecture)) {
@@ -122,24 +156,38 @@ export function Course(props) {
     <div class="page course-page" ref={rootRef}>
       <header class="course-header">
         <h1 data-testid="course-title">{course.cleanedName}</h1>
+        {authors.length ? <p class="course-author">{authors.join(", ")}</p> : null}
         <p class="course-meta">
-          {flat.length} aulas
+          {course.sections.length} {course.sections.length === 1 ? "módulo" : "módulos"} · {flat.length}{" "}
+          {flat.length === 1 ? "aula" : "aulas"}
           {totalDuration ? " · " + formatDuration(totalDuration) : ""}
           {flat.length ? " · " + Math.round((done / flat.length) * 100) + "% concluído" : ""}
         </p>
         {description ? <p class="course-description">{description}</p> : null}
-        {target ? (
-          <button
-            class="focusable btn btn-primary btn-large"
-            data-autofocus
-            data-testid="continue-button"
-            onClick={() => play(target.lecture)}
-          >
-            {target.started ? "Continuar: " + target.lecture.cleanedName : "Começar"}
-          </button>
-        ) : (
-          <p class="empty">Este curso não tem aulas em vídeo.</p>
-        )}
+        <div class="row course-actions">
+          {target ? (
+            <button
+              class="focusable btn btn-primary btn-large"
+              data-autofocus
+              data-testid="continue-button"
+              onClick={() => play(target.lecture)}
+            >
+              {target.started ? "Continuar: " + target.lecture.cleanedName : "Começar"}
+            </button>
+          ) : (
+            <p class="empty">Este curso não tem aulas em vídeo.</p>
+          )}
+          {enrolled === null ? null : (
+            <button
+              class="focusable btn btn-large"
+              data-testid="enroll-button"
+              data-autofocus={target ? undefined : ""}
+              onClick={toggleEnroll}
+            >
+              {enrolled ? "Sair do curso" : "Inscrever-se"}
+            </button>
+          )}
+        </div>
       </header>
       <div class="sections">
         {course.sections.map(function (section) {

@@ -1,10 +1,10 @@
 import { useState } from "preact/hooks";
 import { urls } from "../lib/api.js";
 
-// Cartão de curso: capa (de /assets, pública) ou, sem capa, o nome em destaque.
+// Cartão de curso: capa (de /assets, pública) ou, sem capa que abra, o nome em destaque.
 export function CourseCard(props) {
-  const [broken, setBroken] = useState(false);
-  const src = !broken && urls.asset(props.photo);
+  const [attempt, setAttempt] = useState(0);
+  const src = urls.covers(props.photo)[attempt];
   return (
     <button
       class={"focusable card" + (props.wide ? " card-wide" : "")}
@@ -15,7 +15,7 @@ export function CourseCard(props) {
     >
       <div class="card-image">
         {src ? (
-          <img src={src} alt="" onError={() => setBroken(true)} />
+          <img src={src} alt="" onError={() => setAttempt(attempt + 1)} />
         ) : (
           <div class="card-placeholder">
             <span>{props.title}</span>
@@ -29,6 +29,7 @@ export function CourseCard(props) {
       </div>
       <div class="card-title">{props.title}</div>
       {props.subtitle ? <div class="card-subtitle">{props.subtitle}</div> : null}
+      {props.detail ? <div class="card-subtitle">{props.detail}</div> : null}
     </button>
   );
 }

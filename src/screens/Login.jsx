@@ -15,8 +15,9 @@ export function Login(props) {
   async function submit(e) {
     if (e) e.preventDefault();
     if (busy) return;
-    if (!username || !password) {
-      setError("Preencha usuário e senha.");
+    // Senha vazia é válida desde o VIDYA 1.5.0.
+    if (!username.trim()) {
+      setError("Preencha o usuário.");
       return;
     }
     setBusy(true);

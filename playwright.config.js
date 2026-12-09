@@ -14,7 +14,11 @@ export default defineConfig({
   use: {
     browserName: "chromium",
     viewport: { width: 1920, height: 1080 },
-    launchOptions: { args: ["--autoplay-policy=no-user-gesture-required"] },
+    // CHROMIUM_PATH: usa um Chromium já instalado em vez do baixado pelo Playwright.
+    launchOptions: {
+      args: ["--autoplay-policy=no-user-gesture-required"],
+      executablePath: process.env.CHROMIUM_PATH || undefined,
+    },
     trace: "retain-on-failure",
   },
   webServer: {

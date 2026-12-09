@@ -45,7 +45,7 @@ export function Search() {
       items.push({ key: "l" + l.id, kind: "Aula", name: l.name, detail: l.courseName, courseId: l.courseId, lectureId: l.id }),
     );
     (results.sections || []).forEach((s) =>
-      items.push({ key: "s" + s.id, kind: "Seção", name: s.name, detail: s.courseName, courseId: s.courseId }),
+      items.push({ key: "s" + s.id, kind: "Módulo", name: s.name, detail: s.courseName, courseId: s.courseId }),
     );
   }
 
@@ -59,7 +59,7 @@ export function Search() {
           class="focusable input input-search"
           data-autofocus
           type="search"
-          placeholder="Curso, seção ou aula"
+          placeholder="Curso, módulo ou aula"
           autocomplete="off"
           spellcheck={false}
           value={query}

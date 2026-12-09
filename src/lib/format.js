@@ -31,3 +31,23 @@ export function stripHtml(text) {
     .replace(/&gt;/g, ">")
     .trim();
 }
+
+const plural = (n, um, varios) => n + " " + (n === 1 ? um : varios);
+
+// Linhas do cartão de curso (VIDYA 1.5.0): "3 módulos · 12 aulas" e o autor.
+// Campos ausentes (servidor antigo) ficam de fora.
+export function courseCardInfo(c) {
+  if (!c) return "";
+  const parts = [];
+  if (typeof c.sectionCount === "number") parts.push(plural(c.sectionCount, "módulo", "módulos"));
+  if (typeof c.lectureCount === "number") parts.push(plural(c.lectureCount, "aula", "aulas"));
+  return parts.join(" · ");
+}
+
+export function courseAuthors(c) {
+  const list = (c && Array.isArray(c.instructors) && c.instructors) || [];
+  return list
+    .map((i) => i && i.name)
+    .filter(Boolean)
+    .join(", ");
+}

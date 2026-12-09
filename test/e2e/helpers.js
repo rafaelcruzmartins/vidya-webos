@@ -47,7 +47,7 @@ export async function setupAndLogin(page) {
   await expect(page.locator("#password")).toBeFocused();
   await page.keyboard.type("senha123");
   await page.keyboard.press("Enter");
-  await expect(page.getByRole("heading", { name: "Todos os cursos" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Meus cursos" })).toBeVisible();
 }
 
 // Do início, abre o curso A (primeiro cartão da grade) só com teclado.

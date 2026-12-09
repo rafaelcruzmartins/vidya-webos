@@ -65,13 +65,22 @@ test("configura o servidor e faz login", async ({ page }) => {
   await page.screenshot({ path: SHOTS + "/02-login.png" });
   await page.keyboard.press("Enter");
 
-  await expect(page.getByRole("heading", { name: "Todos os cursos" })).toBeVisible();
-  await expect(page.getByTestId("course-card")).toHaveCount(3);
+  await expect(page.getByRole("heading", { name: "Meus cursos" })).toBeVisible();
+  await expect(page.getByTestId("my-course-card")).toHaveCount(2);
+  await expect(page.getByRole("heading", { name: "Explorar cursos" })).toBeVisible();
+  await expect(page.getByTestId("course-card")).toHaveCount(1);
   await expect(focused(page)).toContainText("Fundamentos de Redes");
+  await expect(focused(page)).toContainText("Ana Souza");
+  await expect(focused(page)).toContainText("2 módulos · 6 aulas");
+  // capa .avif anunciada: o .webp de mesmo nome vem antes; sem ele, o .avif
+  const covers = page.getByTestId("my-course-card").locator("img");
+  await expect(covers.nth(0)).toHaveAttribute("src", /redes\.avif$/);
+  await expect(covers.nth(1)).toHaveAttribute("src", /foto\.webp$/);
+  await expect.poll(() => covers.nth(1).evaluate((i) => i.naturalWidth)).toBeGreaterThan(0);
 
   // token e servidor persistem: reabrir o app vai direto ao início
   await page.goto(APP_URL);
-  await expect(page.getByRole("heading", { name: "Todos os cursos" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Meus cursos" })).toBeVisible();
 });
 
 test("navega pela grade e abre um curso com módulos", async ({ page }) => {
@@ -332,7 +341,7 @@ test("tecla Voltar do controle (keyCode 461) e teclas de mídia", async ({ page 
 
 test("Magic Remote: ponteiro foca e clique abre", async ({ page }) => {
   await setupAndLogin(page);
-  const card = page.getByTestId("course-card").nth(2);
+  const card = page.getByTestId("course-card").nth(0);
   await card.hover();
   await expect(card).toBeFocused();
   await card.click();
@@ -354,4 +363,45 @@ test("←/→ avançam e retrocedem 10 s no player", async ({ page }) => {
   await expect.poll(() => videoTime(page)).toBeGreaterThan(before + 9);
   await page.keyboard.press("ArrowLeft");
   await expect.poll(() => videoTime(page)).toBeLessThan(before + 1);
+});
+
+test("senha vazia entra; inscrição leva o curso para Meus cursos", async ({ page, request }) => {
+  await page.goto(APP_URL);
+  await expect(page.locator("#server")).toBeFocused();
+  await page.keyboard.type("localhost:31499");
+  await page.keyboard.press("Enter");
+  await expect(page.locator("#username")).toBeFocused();
+  await page.keyboard.type("visita");
+  await page.keyboard.press("Enter");
+  await expect(page.locator("#password")).toBeFocused();
+  await page.keyboard.press("Enter"); // senha vazia
+
+  // sem inscrições: o foco vai para o primeiro curso de Explorar
+  await expect(page.getByText("Você ainda não se inscreveu em nenhum curso.")).toBeVisible();
+  await expect(page.getByTestId("course-card")).toHaveCount(3);
+  await expect(focused(page)).toContainText("Curso Sem Capa"); // ordem alfabética
+  await page.keyboard.press("Enter");
+  await expect(page.getByTestId("course-title")).toHaveText("Curso Sem Capa");
+  await page.keyboard.press("ArrowRight");
+  await expect(focused(page)).toHaveText("Inscrever-se");
+  await page.screenshot({ path: SHOTS + "/17-inscrever.png" });
+  await page.keyboard.press("Enter");
+  await expect(page.locator(".toast")).toContainText("Inscrição feita");
+  await expect(focused(page)).toHaveText("Sair do curso");
+  const [put] = await mockLog(request, "/api/course/enrollment");
+  expect(put.method).toBe("PUT");
+  expect(put.body).toEqual({ courseId: "c0000000-0000-4000-8000-00000000000c", enrolled: true });
+
+  await page.keyboard.press("Backspace");
+  await expect(page.getByTestId("my-course-card")).toHaveCount(1);
+  await expect(page.getByTestId("my-course-card")).toContainText("Curso Sem Capa");
+  await expect(page.getByTestId("course-card")).toHaveCount(2);
+
+  // sair do curso devolve para Explorar
+  await page.getByTestId("my-course-card").click();
+  await page.getByTestId("enroll-button").click();
+  await expect(page.locator(".toast")).toContainText("O progresso fica guardado");
+  await page.keyboard.press("Backspace");
+  await expect(page.getByTestId("my-course-card")).toHaveCount(0);
+  await expect(page.getByTestId("course-card")).toHaveCount(3);
 });

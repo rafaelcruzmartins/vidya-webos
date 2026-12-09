@@ -47,3 +47,25 @@ test("seek acelera ao segurar e fica dentro do vídeo", () => {
   assert.equal(clampSeek(95, 10, 100), 99.5);
   assert.equal(clampSeek(50, 10, 100), 60);
 });
+
+test("cartão de curso: módulos, aulas e autor; tolera servidor antigo", async () => {
+  const { courseCardInfo, courseAuthors } = await import("../../src/lib/format.js");
+  assert.equal(courseCardInfo({ sectionCount: 1, lectureCount: 12 }), "1 módulo · 12 aulas");
+  assert.equal(courseCardInfo({ sectionCount: 3, lectureCount: 1 }), "3 módulos · 1 aula");
+  assert.equal(courseCardInfo({ cleanedName: "x" }), "");
+  assert.equal(courseCardInfo(null), "");
+  assert.equal(courseAuthors({ instructors: [{ name: "Ana" }, { name: "Bia" }] }), "Ana, Bia");
+  assert.equal(courseAuthors({}), "");
+});
+
+test("capa .avif: tenta .webp de mesmo nome antes (Chromium 79 não abre AVIF)", async () => {
+  const { urls } = await import("../../src/lib/api.js");
+  const { session } = await import("../../src/lib/session.js");
+  session.server = "http://srv:31415";
+  assert.deepEqual(urls.covers("/assets/capa-1.avif"), [
+    "http://srv:31415/assets/capa-1.webp",
+    "http://srv:31415/assets/capa-1.avif",
+  ]);
+  assert.deepEqual(urls.covers("/assets/redes.png"), ["http://srv:31415/assets/redes.png"]);
+  assert.deepEqual(urls.covers(null), []);
+});

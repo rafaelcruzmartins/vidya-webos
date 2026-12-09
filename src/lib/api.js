@@ -102,6 +102,10 @@ export const api = {
   courses: () => request("/api/course"),
   search: (query, limit) =>
     request("/api/search?query=" + encodeURIComponent(query) + "&limit=" + (limit || 10)),
+  individual: (courseId) => request("/api/course/individual", { method: "POST", body: { CourseId: courseId } }),
+  // Inscrição (VIDYA 1.5.0). Sair do curso não apaga o progresso.
+  enrollment: (courseId, enrolled) =>
+    request("/api/course/enrollment", { method: "PUT", body: { courseId: courseId, enrolled: enrolled } }),
   player: (courseId) => request("/api/course/player", { method: "POST", body: { CourseId: courseId } }),
   watchtime: (body) => request("/api/course/progress/watchtime", { method: "POST", body: body }),
   lectureComplete: (lectureId, courseId) =>
@@ -120,4 +124,12 @@ export const urls = {
     session.server + "/api/course/stream/" + lectureId + "?token=" + encodeURIComponent(session.token || ""),
   subtitle: (pathId) => session.server + "/api/course/subtitle/" + pathId,
   asset: (photo) => (photo ? session.server + (photo.charAt(0) === "/" ? "" : "/") + photo : null),
+  // Capas a tentar, em ordem. Desde o VIDYA 1.5.0 a capa é .avif, que o
+  // Chromium 79 da TV não decodifica: tenta antes um .webp de mesmo nome (se o
+  // servidor gerar um) e, se nada abrir, o cartão mostra o nome do curso.
+  covers: (photo) => {
+    const url = urls.asset(photo);
+    if (!url) return [];
+    return /\.avif$/i.test(url) ? [url.replace(/\.avif$/i, ".webp"), url] : [url];
+  },
 };

@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from "preact/hooks";
 import { useApp, useKeys } from "../app-context.js";
 import { api } from "../lib/api.js";
 import { KEY } from "../lib/keys.js";
-import { focusFirst, focusInScope } from "../lib/spatial.js";
+import { focusEl, focusFirst, focusInScope } from "../lib/spatial.js";
+import { courseAuthors, courseCardInfo } from "../lib/format.js";
 import { CourseCard } from "../components/CourseCard.jsx";
 import { Loading, ErrorBox } from "../components/Status.jsx";
 
@@ -38,9 +39,16 @@ export function Home(props) {
         function (r) {
           if (!alive) return;
           const home = r[0] || {};
+          const courses = asArray(r[1]);
+          // VIDYA 1.5.0+: "Meus cursos" (inscritos) + "Explorar cursos" (o resto
+          // do catálogo). Servidor antigo, sem myCourses: só "Todos os cursos".
+          const mine = Array.isArray(home.myCourses) ? home.myCourses : null;
+          const mineIds = {};
+          (mine || []).forEach((c) => (mineIds[c.id] = true));
           setData({
             continueWatching: asArray(home.continueWatching).filter((i) => i && i.course && i.course.id),
-            courses: asArray(r[1]),
+            myCourses: mine,
+            courses: mine ? courses.filter((c) => !mineIds[c.id] && !c.enrolled) : courses,
           });
         },
         function (e) {
@@ -123,25 +131,67 @@ export function Home(props) {
               </div>
             </section>
           ) : null}
-          <section class="shelf">
-            <h2>Todos os cursos</h2>
-            {data.courses.length ? (
-              <div class="grid">
-                {data.courses.map((c, i) => (
-                  <CourseCard
-                    key={c.id}
-                    autofocus={i === 0 && !data.continueWatching.length}
-                    title={c.cleanedName || c.originalName}
-                    photo={c.photo}
-                    testid="course-card"
-                    onSelect={() => open(c.id)}
-                  />
-                ))}
-              </div>
-            ) : (
-              <p class="empty">Nenhum curso no servidor ainda.</p>
-            )}
-          </section>
+          {data.myCourses ? (
+            <section class="shelf" data-testid="my-courses">
+              <h2>Meus cursos</h2>
+              {data.myCourses.length ? (
+                <div class="grid">
+                  {data.myCourses.map((c, i) => (
+                    <CourseCard
+                      key={c.id}
+                      autofocus={i === 0 && !data.continueWatching.length}
+                      title={c.cleanedName}
+                      subtitle={courseAuthors(c)}
+                      detail={courseCardInfo(c)}
+                      photo={c.photo}
+                      progress={Number(c.progress) || 0}
+                      testid="my-course-card"
+                      onSelect={() => open(c.id)}
+                    />
+                  ))}
+                </div>
+              ) : (
+                <div class="empty">
+                  <p>
+                    {data.courses.length
+                      ? "Você ainda não se inscreveu em nenhum curso."
+                      : "Nenhum curso no servidor ainda."}
+                  </p>
+                  {data.courses.length ? (
+                    <button
+                      class="focusable btn"
+                      onClick={() => focusEl(document.querySelector('.screen.active [data-testid="course-card"]'))}
+                    >
+                      Explorar cursos
+                    </button>
+                  ) : null}
+                </div>
+              )}
+            </section>
+          ) : null}
+          {!data.myCourses || data.courses.length ? (
+            <section class="shelf" data-testid="explore">
+              <h2>{data.myCourses ? "Explorar cursos" : "Todos os cursos"}</h2>
+              {data.courses.length ? (
+                <div class="grid">
+                  {data.courses.map((c, i) => (
+                    <CourseCard
+                      key={c.id}
+                      autofocus={i === 0 && !data.continueWatching.length && !(data.myCourses && data.myCourses.length)}
+                      title={c.cleanedName || c.originalName}
+                      subtitle={courseAuthors(c)}
+                      detail={courseCardInfo(c)}
+                      photo={c.photo}
+                      testid="course-card"
+                      onSelect={() => open(c.id)}
+                    />
+                  ))}
+                </div>
+              ) : (
+                <p class="empty">Nenhum curso no servidor ainda.</p>
+              )}
+            </section>
+          ) : null}
         </div>
       )}
     </div>
